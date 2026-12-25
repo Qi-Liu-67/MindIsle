@@ -1,0 +1,107 @@
+{% extends "lab_base.html" %}
+
+{% block content %}
+<div class="run-tabs">
+  <a class="chip {{ 'is-on' if page == 'lab_experiments' }}" href="{{ url_for('lab.experiments_page') }}?model={{ model }}">二分类实验（抑郁倾向）</a>
+  <span class="filter-spacer"></span>
+  {% for key, name in [('logreg', '逻辑回归'), ('linsvm', '线性 SVM')] %}
+  <a class="chip {{ 'is-on' if model == key }}" href="{{ url_for('lab.experiments_page') }}?model={{ key }}">{{ name }}</a>
+  {% endfor %}
+</div>
+
+{% if dp_run %}
+{% set test = dp_run.metrics.test %}
+{% set matrix = test.confusion_matrix.matrix %}
+<section class="grid-4">
+  <article class="card stat"><p class="stat-label">准确率</p><p class="stat-value">{{ test.accuracy }}</p><p class="stat-note">{{ test.n }} 条测试样本</p></article>
+  <article class="card stat"><p class="stat-label">Macro-F1</p><p class="stat-value">{{ test.macro_f1 }}</p><p class="stat-note">两类平均</p></article>
+  <article class="card stat"><p class="stat-label">正类召回</p><p class="stat-value">{{ test.per_class['1'].recall }}</p><p class="stat-note">漏判越少越好</p></article>
+  <article class="card stat"><p class="stat-label">正类精确率</p><p class="stat-value">{{ test.per_class['1'].precision }}</p><p class="stat-note">误报越少越好</p></article>
+</section>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head">
+      <h3>混淆矩阵</h3>
+      <span class="pill">{{ dp_run.label }}</span>
+    </div>
+    <div class="matrix matrix-2">
+      <div class="matrix-cell is-corner">真实 \ 预测</div>
+      <div class="matrix-cell is-head">预测无</div>
+      <div class="matrix-cell is-head">预测有</div>
+
+      <div class="matrix-cell is-head">真实无</div>
+      <div class="matrix-cell is-tn"><strong>{{ matrix[0][0] }}</strong><span>正确排除</span></div>
+      <div class="matrix-cell is-fp"><strong>{{ matrix[0][1] }}</strong><span>误报</span></div>
+
+      <div class="matrix-cell is-head">真实有</div>
+      <div class="matrix-cell is-fn"><strong>{{ matrix[1][0] }}</strong><span>漏判</span></div>
+      <div class="matrix-cell is-tp"><strong>{{ matrix[1][1] }}</strong><span>命中</span></div>
+    </div>
+    <p class="hint">判定阈值 {{ dp_run.threshold }}，分数 ≥ 阈值才判为「存在倾向信号」。</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>分类指标</h3></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>类别</th><th>P</th><th>R</th><th>F1</th><th>支持</th></tr></thead>
+        <tbody>
+          <tr><td>无倾向信号</td><td>{{ test.per_class['0'].precision }}</td><td>{{ test.per_class['0'].recall }}</td><td>{{ test.per_class['0'].f1 }}</td><td>{{ test.per_class['0'].support }}</td></tr>
+          <tr><td>存在倾向信号</td><td>{{ test.per_class['1'].precision }}</td><td>{{ test.per_class['1'].recall }}</td><td>{{ test.per_class['1'].f1 }}</td><td>{{ test.per_class['1'].support }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">漏判 {{ matrix[1][0] }} 条、误报 {{ matrix[0][1] }} 条，可在「评估复核」逐条回看。</p>
+    <a class="link" href="{{ url_for('lab.review_page') }}?run={{ dp_run.id }}&cell=fn">去看漏判样本</a>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h3>单条试算</h3>
+    <span class="hint">分数只表示语料类别判断，不用于判断个人状态</span>
+  </div>
+  <div class="tryout">
+    <textarea id="tryout-text" rows="4" placeholder="粘贴一条待试算文本，例如：最近什么都提不起兴趣，晚上也睡不着。"></textarea>
+    <div class="tryout-actions">
+      <span class="hint">最多 2000 字 · 结果不写入任何记录</span>
+      <button type="button" class="btn btn-primary btn-sm" id="tryout-run">开始试算</button>
+    </div>
+  </div>
+  <div class="tryout-result" id="tryout-result" hidden></div>
+</section>
+{% else %}
+<section class="card"><div class="empty">没有找到二分类模型产物。</div></section>
+{% endif %}
+
+{% if em_run %}
+{% set etest = em_run.metrics.test %}
+<section class="card">
+  <div class="card-head">
+    <h3>六分类实验（个人端情绪模型）</h3>
+    <span class="pill">{{ em_run.label }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>类别</th><th>Precision</th><th>Recall</th><th>F1</th><th>支持数</th></tr></thead>
+      <tbody>
+        {% for key, item in etest.per_class.items() %}
+        <tr><td data-mood="{{ key }}">{{ display.get(key, key) }}</td><td>{{ item.precision }}</td><td>{{ item.recall }}</td><td>{{ item.f1 }}</td><td>{{ item.support }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">
+    测试集 Accuracy {{ etest.accuracy }} · Macro-F1 {{ etest.macro_f1 }}；
+    置信阈值 {{ em_run.metrics.confidence.threshold }} 时覆盖 {{ (em_run.metrics.confidence.coverage * 100)|round(1) }}% 句子，
+    接受样本准确率 {{ (em_run.metrics.confidence.accepted_accuracy * 100)|round(1) }}%。
+  </p>
+  <p class="hint">个人端只展示标签与依据词，不展示这一节的分数。</p>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lab.js') }}"></script>
+{% endblock %}

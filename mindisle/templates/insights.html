@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="range-bar">
+  {% for value in [7, 30, 90] %}
+  <a class="chip {{ 'is-on' if data.days == value }}" href="?days={{ value }}">近 {{ value }} 天</a>
+  {% endfor %}
+  <span class="filter-spacer"></span>
+</div>
+
+<section class="grid-4">
+  <article class="card stat">
+    <p class="stat-label">记录天数</p>
+    <p class="stat-value">{{ data.days_recorded }}<span>天</span></p>
+    <p class="stat-note">共 {{ data.total }} 条记录</p>
+  </article>
+  <article class="card stat">
+    <p class="stat-label">连续记录</p>
+    <p class="stat-value">{{ data.streak }}<span>天</span></p>
+  </article>
+  <article class="card stat">
+    <p class="stat-label">最常见感受</p>
+    <p class="stat-value stat-text">{{ data.top.display if data.top else '—' }}</p>
+    <p class="stat-note">{{ (data.top.count ~ ' 次') if data.top else '还没有标签' }}</p>
+  </article>
+  <article class="card stat">
+    <p class="stat-label">平均长度</p>
+    <p class="stat-value">{{ data.avg_chars }}<span>字</span></p>
+  </article>
+</section>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head">
+      <h3>情绪分布</h3>
+      <span class="hint">{{ data.labelled }} 条带标签记录</span>
+    </div>
+    {% if data.distribution %}
+    <div class="pie-wrap" id="mood-pie"></div>
+    <script type="application/json" id="mood-data">{{ data.distribution|tojson }}</script>
+    {% else %}
+    <div class="empty">这个时间段还没有带标签的记录。</div>
+    {% endif %}
+    {% if data.labelled %}
+    <p class="hint">扇区大小 = 该类感受在带标签记录中的占比。</p>
+    <p class="hint">其中手动选择 {{ data.manual }} 条，采用模型建议 {{ data.auto }} 条。</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>本周对比</h3></div>
+    <ul class="compare-list">
+      <li>
+        <span class="compare-label">本周</span>
+        <span class="compare-bar"><span class="compare-fill" style="width: {{ [data.this_week * 20, 100]|min }}%"></span></span>
+        <span class="compare-value">{{ data.this_week }} 条</span>
+      </li>
+      <li>
+        <span class="compare-label">上周</span>
+        <span class="compare-bar"><span class="compare-fill is-muted" style="width: {{ [data.last_week * 20, 100]|min }}%"></span></span>
+        <span class="compare-value">{{ data.last_week }} 条</span>
+      </li>
+    </ul>
+    <p class="hint">条长 = 记录条数，柱越长说明写得越勤。</p>
+  </section>
+</div>
+
+<section class="card trend-card">
+  <div class="card-head">
+    <h3>倾向值变化</h3>
+    <span class="hint">近 {{ data.trend.days }} 天 · 共 {{ data.trend.points|length }} 条记录 · 按记录顺序</span>
+  </div>
+  {% if data.trend.has_data %}
+  <div class="trend-meta">
+    <span>平均 <strong>{{ data.trend.avg }}%</strong></span>
+    <span>最高 <strong>{{ data.trend.max }}%</strong></span>
+    <span class="trend-meta-threshold">阈值线 {{ data.trend.threshold_pct }}%</span>
+  </div>
+  <div class="trend-chart" id="trend-chart"></div>
+  <p class="hint">横轴是第几条记录，纵轴是倾向值（0–100%）；超过阈值的点是实心，虚线为判定阈值，没有分数的记录不画点。</p>
+  {% else %}
+  <div class="empty">这个时间段还没有可算分的记录，去「记录本」写一条，或分析后保存为记录，这里就会出现倾向值曲线。</div>
+  {% endif %}
+  <script type="application/json" id="trend-data">{{ data.trend|tojson }}</script>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h3>近 14 天</h3>
+    <span class="hint">颜色对应当天最后一条有标签的记录</span>
+  </div>
+  <ul class="week-strip is-wide">
+    {% for day in data.series %}
+    <li class="week-day {{ 'is-today' if day.is_today }}">
+      <span class="week-dot" data-mood="{{ day.mood or '' }}" title="{{ day.mood_display or '未记录' }}"></span>
+      <span class="week-label">{{ day.day[5:] }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if data.empty %}
+<section class="notice">这个时间段还没有记录。可以先从一句话开始，不必等到“值得写”的事情发生。</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/insights.js') }}"></script>
+{% endblock %}

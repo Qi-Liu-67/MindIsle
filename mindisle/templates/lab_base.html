@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} · MindIsle 研究端</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-page="{{ page }}">
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('lab.datasets_page') }}">
+        <span class="brand-mark">研</span>
+        <span class="brand-text"><strong>MindIsle 研究端</strong><small>语料与模型实验</small></span>
+      </a>
+      <nav class="nav">
+        <p class="nav-group">研究端</p>
+        <a class="nav-item {{ 'is-active' if page == 'lab_datasets' }}" href="{{ url_for('lab.datasets_page') }}">数据集</a>
+        <a class="nav-item {{ 'is-active' if page == 'lab_training' }}" href="{{ url_for('lab.training_page') }}">模型训练</a>
+        <a class="nav-item {{ 'is-active' if page == 'lab_experiments' }}" href="{{ url_for('lab.experiments_page') }}">分类实验</a>
+        <a class="nav-item {{ 'is-active' if page == 'lab_review' }}" href="{{ url_for('lab.review_page') }}">评估复核</a>
+        <p class="nav-group">个人端</p>
+        <a class="nav-item" href="{{ url_for('personal.index') }}">情绪记录</a>
+        <a class="nav-item" href="{{ url_for('auth.demo_login') }}">一键进入演示</a>
+      </nav>
+      <div class="account">
+        <div class="account-info">
+          <span class="account-avatar">研</span>
+          <span class="account-text">
+            <strong>研究端 · 免登录</strong>
+            <small>只读模型产物与测试集预测</small>
+          </span>
+        </div>
+      </div>
+      <div class="sidebar-foot">
+        <p class="foot-line">研究端与个人端分离</p>
+        <p class="foot-note">研究页只读取 models/ 产物与测试集预测文件，不读取任何个人账号的记录与分析。复核备注写研究库，原标签不可修改。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-text">
+          <p class="eyebrow">{{ section }}</p>
+          <h1>{{ page_title }}</h1>
+          <p class="sub">{{ page_sub }}</p>
+        </div>
+        <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+      </header>
+
+      {% block content %}{% endblock %}
+
+      <footer class="page-foot">
+        MindIsle 研究端只做语料与模型层面的实验记录，指标不代表任何个人状态。
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

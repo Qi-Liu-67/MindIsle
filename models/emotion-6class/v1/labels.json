@@ -1,0 +1,20 @@
+{
+  "order": [
+    "angry",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "display": {
+    "angry": "烦躁",
+    "fear": "担忧",
+    "happy": "愉快",
+    "neutral": "平淡",
+    "sad": "低落",
+    "surprise": "意外"
+  },
+  "source": "data/BERT/usual_*.txt（6 类情绪语料，语料级标签）",
+  "note": "展示名仅用于界面；个人端标签可与用户自评不一致，以用户确认为准"
+}

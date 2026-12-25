@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · MindIsle 心屿</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-intro">
+      <span class="auth-mark">心</span>
+      <h1>MindIsle 心屿</h1>
+      <p>写下此刻的心情，系统只做情绪线索整理，不给你贴诊断标签。</p>
+      <ul class="auth-points">
+        <li>每个账号的记录、分析、设置完全隔离</li>
+        <li>数据只存在本机 SQLite，不上传云端</li>
+        <li>研究端与个人端分离，免登录即可查看</li>
+      </ul>
+    </section>
+
+    <section class="auth-card">
+      <h2>登录</h2>
+      <p class="auth-sub">用你的本地账号继续。</p>
+
+      {% if notice %}<p class="auth-notice">{{ notice }}</p>{% endif %}
+      {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
+
+      <form class="auth-form" method="post" action="{{ url_for('auth.login') }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label class="auth-field">
+          <span>用户名</span>
+          <input class="auth-input" name="username" value="{{ username }}" autocomplete="username" required autofocus>
+        </label>
+        <label class="auth-field">
+          <span>密码</span>
+          <input class="auth-input" type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">登录</button>
+      </form>
+
+      <div class="auth-entries">
+        <a class="btn btn-ghost btn-block" href="{{ url_for('auth.demo_login') }}">一键进入演示（demo 账号）</a>
+        <a class="btn btn-ghost btn-block" href="{{ url_for('lab.datasets_page') }}">进入研究端（免登录）</a>
+      </div>
+
+      <p class="auth-switch">还没有账号？<a href="{{ url_for('auth.register') }}">注册一个</a></p>
+      <p class="auth-hint">演示账号：<code>demo</code> / <code>mindisle123</code>（研究者角色，含示例记录）</p>
+    </section>
+  </main>
+</body>
+</html>

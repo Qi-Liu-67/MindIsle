@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('personal.insights_page') }}">查看洞察</a>
+  <a class="btn btn-primary" href="{{ url_for('personal.analyze_page') }}">记录此刻</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-main">
+    <p class="eyebrow">{{ data.greeting }}</p>
+    <h2>今天想先说说哪一件事？</h2>
+    <p class="hero-sub">写下几句话，MindIsle 会把可能的情绪线索标出来。标签只是建议，最终以你的感受为准。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('personal.analyze_page') }}">开始文本分析</a>
+      <a class="btn btn-ghost" href="{{ url_for('personal.journal_page') }}">翻看记录本</a>
+    </div>
+  </div>
+  <div class="hero-side">
+    <p class="mini-label">今日状态</p>
+    <p class="hero-mood" data-mood="{{ data.today_mood_label or '' }}">
+      {{ data.today_mood or '还未记录' }}
+    </p>
+    <p class="mini-note">{{ data.today_count }} 条记录 · 累计 {{ data.total }} 条</p>
+  </div>
+</section>
+
+<section class="grid-3">
+  <article class="card stat">
+    <p class="stat-label">连续记录</p>
+    <p class="stat-value">{{ data.streak }}<span>天</span></p>
+  </article>
+  <article class="card stat">
+    <p class="stat-label">近 7 天</p>
+    <p class="stat-value">{{ data.week_entries }}<span>条</span></p>
+  </article>
+  <article class="card stat">
+    <p class="stat-label">累计记录</p>
+    <p class="stat-value">{{ data.total }}<span>条</span></p>
+    <p class="stat-note">只保存在这台电脑</p>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h3>近 7 天</h3>
+    <a class="link" href="{{ url_for('personal.insights_page') }}">完整趋势</a>
+  </div>
+  <ul class="week-strip">
+    {% for day in data.week %}
+    <li class="week-day {{ 'is-today' if day.is_today }}">
+      <span class="week-bar-wrap">
+        <span class="week-bar" data-mood="{{ day.mood or '' }}" style="--h: {{ [18 + day.count * 16, 88]|min }}px" title="{{ day.mood_display or '未记录' }}"></span>
+      </span>
+      <span class="week-label">{{ day.weekday }}</span>
+      <span class="week-count">{{ day.count or '' }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h3>最近记录</h3>
+    <a class="link" href="{{ url_for('personal.journal_page') }}">全部记录</a>
+  </div>
+  {% if data.recent %}
+  <ul class="mini-list">
+    {% for row in data.recent %}
+    <li class="mini-item">
+      <span class="mood-dot" data-mood="{{ row.mood_label or '' }}"></span>
+      <div class="mini-main">
+        <p class="mini-title">{{ row.mood_display or '未标注' }}<span class="mini-time">{{ row.day }} · {{ row.created_at[11:16] }}</span></p>
+        <p class="mini-text">{{ row.content[:80] }}{% if row.content|length > 80 %}…{% endif %}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">还没有记录。先写一句今天的感受，哪怕只有十个字。</div>
+  {% endif %}
+</section>
+
+<section class="notice">
+  如果最近持续睡不好、提不起兴趣，或觉得没有价值，这不是“想太多”。可以到「支持」页看看热线，也可以先联系身边可信任的人。
+</section>
+{% endblock %}

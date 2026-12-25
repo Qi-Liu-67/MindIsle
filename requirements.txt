@@ -1,0 +1,8 @@
+# 模型训练与推理依赖（首版 Windows 单机离线）
+scikit-learn>=1.4
+numpy>=1.24
+jieba>=0.42
+joblib>=1.3
+
+# Web 服务（个人端 + 研究端，Flask + Jinja2，无前端框架）
+flask>=3.0

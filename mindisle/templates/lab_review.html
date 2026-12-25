@@ -1,0 +1,90 @@
+{% extends "lab_base.html" %}
+
+{% block content %}
+<div class="run-tabs">
+  {% for run in runs %}
+  <a class="chip {{ 'is-on' if run.id == selected.id }}" href="?run={{ run.id }}&cell={{ cell }}">{{ run.label }}</a>
+  {% endfor %}
+  <span class="filter-spacer"></span>
+  <span class="hint">备注只记录判断理由，原标签不会改变</span>
+</div>
+
+<div class="filter-bar">
+  {% for key, label in cell_labels.items() %}
+  <a class="chip {{ 'is-on' if cell == key }}" href="?run={{ selected.id }}&cell={{ key }}">
+    {{ label }}
+    {% if key != 'all' %}（{{ stats.cells[key] }}）{% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+<section class="grid-4">
+  <article class="card stat"><p class="stat-label">漏判</p><p class="stat-value">{{ stats.cells.fn }}</p><p class="stat-note">真实有、模型判无</p></article>
+  <article class="card stat"><p class="stat-label">误报</p><p class="stat-value">{{ stats.cells.fp }}</p><p class="stat-note">真实无、模型判有</p></article>
+  <article class="card stat"><p class="stat-label">已复核</p><p class="stat-value">{{ stats.reviewed }}</p><p class="stat-note">写了备注或标记状态</p></article>
+  <article class="card stat"><p class="stat-label">当前筛选</p><p class="stat-value">{{ total }}</p><p class="stat-note">共 {{ stats.cells.tp }} 命中 / {{ stats.cells.tn }} 正确排除</p></article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h3>复核样本</h3>
+    <span class="hint">第 {{ page_no }} / {{ pages }} 页</span>
+  </div>
+
+  {% if cases %}
+  <ul class="case-list">
+    {% for case in cases %}
+    <li class="case" data-case="{{ case.id }}">
+      <div class="case-head">
+        <span class="mono">{{ case.sample_id }}</span>
+        <span class="tag {{ 'is-danger' if case.cell == 'fn' else 'is-warn' if case.cell == 'fp' else '' }}">
+          {{ '漏判' if case.cell == 'fn' else '误报' if case.cell == 'fp' else '命中' if case.cell == 'tp' else '正确排除' }}
+        </span>
+        <span class="case-meta">原标签 {{ '有倾向' if case.true_label == 1 else '无倾向' }} · 模型 {{ '有倾向' if case.pred_label == 1 else '无倾向' }} · 分数 {{ '%.3f'|format(case.score) }}</span>
+        <span class="case-status {{ 'is-done' if case.status != 'pending' }}">{{ '已复核' if case.status != 'pending' else '待复核' }}</span>
+      </div>
+      <p class="case-text">{{ case.text }}</p>
+      {% if case.reviewer %}
+      <p class="case-reviewer">复核人 {{ case.reviewer }} · {{ case.reviewed_at[:16]|replace('T', ' ') }}</p>
+      {% else %}
+      <p class="case-reviewer is-empty"></p>
+      {% endif %}
+      <div class="case-foot">
+        <textarea class="case-note" rows="2" placeholder="记录判断理由，例如：反讽表达、只描述了躯体症状…">{{ case.note or '' }}</textarea>
+        <div class="case-actions">
+          <select class="case-state">
+            <option value="reviewed" {{ 'selected' if case.status == 'reviewed' }}>已复核</option>
+            <option value="kept" {{ 'selected' if case.status == 'kept' }}>保留原判定</option>
+            <option value="pending" {{ 'selected' if case.status == 'pending' }}>待复核</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm" data-save="{{ case.id }}">保存备注</button>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if pages > 1 %}
+  <div class="pager">
+    {% if page_no > 1 %}
+    <a class="chip" href="?run={{ selected.id }}&cell={{ cell }}&page={{ page_no - 1 }}">上一页</a>
+    {% endif %}
+    <span class="hint">第 {{ page_no }} / {{ pages }} 页 · 共 {{ total }} 条</span>
+    {% if page_no < pages %}
+    <a class="chip" href="?run={{ selected.id }}&cell={{ cell }}&page={{ page_no + 1 }}">下一页</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty">这个筛选下没有样本。切换到「漏判」或「误报」看看。</div>
+  {% endif %}
+</section>
+
+<section class="notice">
+  复核只写备注与状态，原标签、模型判定与分数保持原样，便于之后对比不同人的复核意见。
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lab.js') }}"></script>
+{% endblock %}

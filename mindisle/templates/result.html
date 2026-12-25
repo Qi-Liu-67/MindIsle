@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('personal.analyze_page') }}">再分析一段</a>
+{% endblock %}
+
+{% block content %}
+<section class="card annotate-card">
+  <div class="card-head">
+    <h3>原文与建议标签</h3>
+    <span class="pill {{ 'pill-ok' if result.status == 'ok' else 'pill-warn' }}">
+      {% if result.status == 'ok' %}已标注 {{ result.labels|length }} 个标签{% else %}证据不足{% endif %}
+    </span>
+  </div>
+  <div class="annotated" id="annotated"></div>
+  <p class="hint">点击右侧标签可以定位到对应原句；没有把握的句子不会给出标签。</p>
+</section>
+
+{% if result.depression %}
+{% set dp = result.depression %}
+<section class="card tendency-card">
+  <div class="card-head">
+    <h3>抑郁倾向线索</h3>
+    <span class="pill {{ 'pill-warn' if dp.level == 'signal' else ('pill-quiet' if dp.level == 'uncertain' else 'pill-ok') }}">{{ dp.title }}</span>
+  </div>
+  <p class="tendency-summary">{{ dp.summary }}</p>
+  {% if dp.pct is defined %}
+  <div class="gauge">
+    <div class="gauge-head">
+      <span class="gauge-label">倾向值</span>
+      <span class="gauge-value">{{ dp.pct }}<small>%</small></span>
+      <span class="gauge-threshold">阈值 {{ dp.threshold }}</span>
+    </div>
+    <div class="gauge-track">
+      <span class="gauge-fill" style="width: {{ dp.pct }}%;"></span>
+      <span class="gauge-marker" style="left: {{ (dp.threshold * 100)|round }}%;"></span>
+    </div>
+  </div>
+  {% endif %}
+  {% if dp.terms %}
+  <div class="tendency-terms">
+    <span class="tendency-label">相关表达</span>
+    {% for term in dp.terms %}<span class="term-chip">{{ term }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  <p class="hint">{{ dp.note }} 如果低落、失眠、无价值感持续两周以上，建议联系学校心理中心或精神科门诊，也可以先看<a href="{{ url_for('personal.support_page') }}">支持页</a>。</p>
+</section>
+{% endif %}
+
+<div class="split">
+  <section class="card">
+    <div class="card-head">
+      <h3>建议标签</h3>
+      <span class="hint">{{ result.char_count }} 字 · {{ result.sentences|length }} 句</span>
+    </div>
+    {% if result.labels %}
+    <div class="label-list" id="label-list"></div>
+    <p class="notice-inline">依据词只说明该标签的来源，不构成诊断。</p>
+    {% else %}
+    <div class="empty">暂时无法判断，可手动选择感受标签。</div>
+    {% endif %}
+  </section>
+
+  <section class="card" id="save-card">
+    <div class="card-head">
+      <h3>保存为记录</h3>
+    </div>
+    {% if saved %}
+    <div class="empty">这条分析已经保存进记录本。</div>
+    <a class="btn btn-ghost btn-block" href="{{ url_for('personal.journal_page') }}">去记录本查看</a>
+    {% else %}
+    <p class="field-label">感受标签</p>
+    <div class="mood-picker" id="mood-picker">
+      {% for mood in moods %}
+      <button type="button" class="mood-option" data-mood="{{ mood.label }}" data-display="{{ mood.display }}">{{ mood.display }}</button>
+      {% endfor %}
+      <button type="button" class="mood-option" data-mood="" data-display="不标注">不标注</button>
+    </div>
+    <p class="field-label">备注（可选）</p>
+    <textarea id="note" class="input-note" rows="3" placeholder="补充一点背景，比如发生了什么、当时在哪里…"></textarea>
+    <button type="button" class="btn btn-primary btn-block" id="save-entry">保存到记录本</button>
+    <p class="hint">原文与标签只存在本机；导出记录时默认不包含原文。</p>
+    {% endif %}
+  </section>
+</div>
+
+<script type="application/json" id="analysis-data">{{ blob|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+{% endblock %}

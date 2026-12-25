@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block actions %}
+  <div class="export-box">
+    <label class="check"><input type="checkbox" id="include-text"> 导出包含原文</label>
+    <button type="button" class="btn btn-ghost btn-sm" data-export="csv">导出 CSV</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-export="json">导出 JSON</button>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+  <a class="chip {{ 'is-on' if not mood }}" href="{{ url_for('personal.journal_page') }}">全部</a>
+  {% for item in moods %}
+  <a class="chip {{ 'is-on' if mood == item.label }}" data-mood="{{ item.label }}" href="?mood={{ item.label }}">{{ item.display }}</a>
+  {% endfor %}
+  <span class="filter-spacer"></span>
+  <span class="hint">共 {{ rows|length }} 条 · 默认导出不含原文</span>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h3>记录</h3>
+    <button type="button" class="btn btn-ghost btn-sm" id="toggle-add">补记一条</button>
+  </div>
+
+  <form class="inline-add" id="add-form" hidden>
+    <div class="inline-add-row">
+      <label class="field">
+        <span>日期</span>
+        <input type="date" id="add-day">
+      </label>
+      <label class="field">
+        <span>感受</span>
+        <select id="add-mood">
+          <option value="">不标注</option>
+          {% for item in moods %}
+          <option value="{{ item.label }}">{{ item.display }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label class="field">
+      <span>内容</span>
+      <textarea id="add-content" rows="3" placeholder="补记当时的感受，之后也可以随时修改或删除。"></textarea>
+    </label>
+    <div class="inline-add-actions">
+      <button type="submit" class="btn btn-primary btn-sm">保存</button>
+    </div>
+  </form>
+
+  {% if rows %}
+  <ul class="entry-list" id="entry-list">
+    {% for row in rows %}
+    <li class="entry" data-id="{{ row.id }}">
+      <div class="entry-head">
+        <span class="mood-dot" data-mood="{{ row.mood_label or '' }}"></span>
+        <strong>{{ row.mood_display or '未标注' }}</strong>
+        <span class="entry-time">{{ row.day }} · {{ row.created_at[11:16] }}</span>
+        <span class="tag">{{ {'auto': '模型建议', 'manual': '手动选择', 'none': '未标注'}[row.mood_source] }}</span>
+        <button type="button" class="link-danger" data-delete="{{ row.id }}">删除</button>
+      </div>
+      <p class="entry-text">{{ row.content }}</p>
+      {% if row.note %}<p class="entry-note">备注：{{ row.note }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">这个筛选下还没有记录。去<a href="{{ url_for('personal.analyze_page') }}">写一段</a>，或点上方「补记一条」。</div>
+  {% endif %}
+</section>
+
+<section class="notice">
+  导出默认只包含日期、感受标签与字数。需要原文时请勾选「导出包含原文」，文件会保存到你本机。
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/journal.js') }}"></script>
+{% endblock %}

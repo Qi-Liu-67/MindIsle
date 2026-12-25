@@ -1,0 +1,133 @@
+{
+  "artifact": "emotion-6class",
+  "version": "v1",
+  "created_at": "2026-12-24T21:29:46+08:00",
+  "purpose": "个人端 U03 建议标签：句级情绪分类，返回原文起止位置，供点击定位",
+  "algorithm": {
+    "features": "jieba 词级 1-2 gram + 字符级 2-3 gram 两路 TF-IDF（min_df=2，max_df=0.9，sublinear_tf，L2）",
+    "model": "LogisticRegression（multinomial，class_weight=balanced）",
+    "selected_C": 4.0,
+    "c_grid": [
+      2.0,
+      4.0,
+      8.0
+    ],
+    "vocab_size": 197815,
+    "word_vocab": 88660,
+    "char_vocab": 109155
+  },
+  "label_definition": {
+    "labels": [
+      "angry",
+      "fear",
+      "happy",
+      "neutral",
+      "sad",
+      "surprise"
+    ],
+    "display": {
+      "angry": "烦躁",
+      "fear": "担忧",
+      "happy": "愉快",
+      "neutral": "平淡",
+      "sad": "低落",
+      "surprise": "意外"
+    },
+    "granularity": "语料每篇一个标签，训练按篇，推理按句，句子位置由分句结果回标"
+  },
+  "data": {
+    "dataset_version": "dataset-2026-12-24",
+    "sources": [
+      {
+        "path": "data\\BERT\\usual_train.txt",
+        "sha256": "cc2c7dbc8880596ff6af93dfbcd42701e6c97f200af52701da22f2e02980ada8"
+      },
+      {
+        "path": "data\\BERT\\usual_eval_labeled.txt",
+        "sha256": "f61d8dafd25ea3794b1b4fe64b6aa21d05f86636442f36fac966dd26605ff3f9"
+      },
+      {
+        "path": "data\\BERT\\usual_test_labeled.txt",
+        "sha256": "f23f3f4bef48dbbde1a1d56e3455691f32af47b206273bc2e745c9900837ccd9"
+      }
+    ],
+    "split_stats": {
+      "train": {
+        "rows_raw": 27730,
+        "empty_dropped": 0,
+        "dup_dropped": 762,
+        "cross_dropped": 348,
+        "rows_kept": 26620
+      },
+      "eval": {
+        "rows_raw": 2000,
+        "empty_dropped": 3,
+        "dup_dropped": 8,
+        "cross_dropped": 18,
+        "rows_kept": 1971
+      },
+      "test": {
+        "rows_raw": 5000,
+        "empty_dropped": 10,
+        "dup_dropped": 28,
+        "cross_dropped": 0,
+        "rows_kept": 4962
+      }
+    },
+    "dedupe_rule": "集内去重；跨集按 test > eval > train 保留，删除上游重复项"
+  },
+  "evaluation": {
+    "primary_split": "test",
+    "macro_f1_test": 0.6907,
+    "accuracy_test": 0.7203,
+    "confidence_threshold": 0.59,
+    "threshold_coverage": 0.6819,
+    "threshold_accuracy": 0.8512
+  },
+  "runtime": {
+    "confidence_threshold": 0.59,
+    "max_chars": 500,
+    "behavior_below_threshold": "不输出该句标签，界面提示“暂时无法判断”，允许手动记录"
+  },
+  "probe": {
+    "strongest_positive": [
+      "哭",
+      "难过",
+      "想",
+      "难受",
+      "疼",
+      "痛",
+      "心疼",
+      "了",
+      "唉",
+      "哎",
+      "不 开心",
+      "心酸"
+    ],
+    "strongest_negative": [
+      "!",
+      "?",
+      "居然",
+      "吓",
+      "。",
+      "竟然",
+      "害怕",
+      "和",
+      "可怕",
+      "恐怖",
+      "《",
+      "》"
+    ]
+  },
+  "env": {
+    "python": "3.12.6",
+    "scikit_learn": "1.10.0",
+    "jieba": "0.42.1",
+    "numpy": "2.5.5"
+  },
+  "notes": [
+    "模型只做语料情绪类别判断，不能当作抑郁诊断依据（5.3 输出口径）",
+    "阈值以下的句子不产生建议标签，避免无依据提示"
+  ],
+  "elapsed_seconds": 96.4
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 · MindIsle 心屿</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-intro">
+      <span class="auth-mark">心</span>
+      <h1>MindIsle 心屿</h1>
+      <p>账号只保存在本机，密码使用 PBKDF2 哈希存储，任何人都看不到明文。</p>
+      <ul class="auth-points">
+        <li>新账号默认是个人用户，看不到研究端</li>
+        <li>记录、分析结果、偏好设置各自独立</li>
+        <li>导出默认不含原文，随时可在设置里调整</li>
+      </ul>
+    </section>
+
+    <section class="auth-card">
+      <h2>注册本地账号</h2>
+      <p class="auth-sub">用户名 2–20 位，可用中文、字母、数字或下划线。</p>
+
+      {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
+
+      <form class="auth-form" method="post" action="{{ url_for('auth.register') }}">
+        <label class="auth-field">
+          <span>用户名</span>
+          <input class="auth-input" name="username" value="{{ username }}" autocomplete="username" required autofocus>
+        </label>
+        <label class="auth-field">
+          <span>昵称（可选，留空则与用户名相同）</span>
+          <input class="auth-input" name="display_name" value="{{ display_name }}" maxlength="20" autocomplete="nickname">
+        </label>
+        <label class="auth-field">
+          <span>密码（至少 6 位）</span>
+          <input class="auth-input" type="password" name="password" autocomplete="new-password" required>
+        </label>
+        <label class="auth-field">
+          <span>确认密码</span>
+          <input class="auth-input" type="password" name="confirm" autocomplete="new-password" required>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">创建账号</button>
+      </form>
+
+      <p class="auth-switch">已经有账号？<a href="{{ url_for('auth.login') }}">去登录</a></p>
+    </section>
+  </main>
+</body>
+</html>

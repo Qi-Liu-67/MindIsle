@@ -1,0 +1,196 @@
+{
+  "labels": {
+    "negative": 0,
+    "positive": 1
+  },
+  "positive_definition": "语料原始分级 >= 1",
+  "split": {
+    "train_fit": 6822,
+    "validation": 1204,
+    "train_full": 8026,
+    "test": 3451
+  },
+  "selection": {
+    "rule": "validation macro-F1",
+    "trials": [
+      {
+        "model": "logreg",
+        "C": 1.0,
+        "val_macro_f1": 0.7554
+      },
+      {
+        "model": "logreg",
+        "C": 2.0,
+        "val_macro_f1": 0.7707
+      },
+      {
+        "model": "logreg",
+        "C": 4.0,
+        "val_macro_f1": 0.7731
+      },
+      {
+        "model": "logreg",
+        "C": 8.0,
+        "val_macro_f1": 0.7767
+      },
+      {
+        "model": "logreg",
+        "C": 16.0,
+        "val_macro_f1": 0.7716
+      },
+      {
+        "model": "linsvm",
+        "C": 0.3,
+        "val_macro_f1": 0.7715
+      },
+      {
+        "model": "linsvm",
+        "C": 1.0,
+        "val_macro_f1": 0.7721
+      },
+      {
+        "model": "linsvm",
+        "C": 2.0,
+        "val_macro_f1": 0.7692
+      },
+      {
+        "model": "linsvm",
+        "C": 4.0,
+        "val_macro_f1": 0.7637
+      }
+    ],
+    "thresholds": {
+      "logreg": {
+        "threshold": 0.49,
+        "val_macro_f1": 0.7771,
+        "val_positive_precision": 0.6718,
+        "val_positive_recall": 0.7178
+      },
+      "linsvm": {
+        "threshold": 0.5,
+        "val_macro_f1": 0.7721,
+        "val_positive_precision": 0.6737,
+        "val_positive_recall": 0.6959
+      }
+    }
+  },
+  "models": {
+    "logreg": {
+      "C": 8.0,
+      "val_macro_f1": 0.7767,
+      "score_threshold": 0.49,
+      "test": {
+        "n": 3451,
+        "accuracy": 0.8015,
+        "macro_precision": 0.7692,
+        "macro_recall": 0.778,
+        "macro_f1": 0.7732,
+        "per_class": {
+          "0": {
+            "precision": 0.8661,
+            "recall": 0.8409,
+            "f1": 0.8534,
+            "support": 2370
+          },
+          "1": {
+            "precision": 0.6722,
+            "recall": 0.7151,
+            "f1": 0.693,
+            "support": 1081
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "0",
+            "1"
+          ],
+          "rows_are_true": true,
+          "matrix": [
+            [
+              1993,
+              377
+            ],
+            [
+              308,
+              773
+            ]
+          ]
+        }
+      }
+    },
+    "linsvm": {
+      "C": 1.0,
+      "val_macro_f1": 0.7721,
+      "score_threshold": 0.5,
+      "test": {
+        "n": 3451,
+        "accuracy": 0.8024,
+        "macro_precision": 0.7702,
+        "macro_recall": 0.7729,
+        "macro_f1": 0.7715,
+        "per_class": {
+          "0": {
+            "precision": 0.8591,
+            "recall": 0.8519,
+            "f1": 0.8555,
+            "support": 2370
+          },
+          "1": {
+            "precision": 0.6812,
+            "recall": 0.6938,
+            "f1": 0.6874,
+            "support": 1081
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "0",
+            "1"
+          ],
+          "rows_are_true": true,
+          "matrix": [
+            [
+              2019,
+              351
+            ],
+            [
+              331,
+              750
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "data_notes": {
+    "level_definition": "原始标签 0-3 为语料自带分级，本实验正类定义为 >=1（存在倾向信号）",
+    "level_distribution": {
+      "0": 7988,
+      "1": 2383,
+      "2": 864,
+      "3": 269
+    },
+    "dw_mid_same_text": false,
+    "reasoning_excluded": "MIDDI 的 Label/Reasoning 列含标签原文，已排除，仅作人工核查参考",
+    "author_id_available": false,
+    "leakage_disclosure": "语料无作者编号，无法按作者划分，同一作者的多条帖子可能跨集出现，需在报告中披露"
+  },
+  "split_stats": {
+    "train": {
+      "rows_raw": 8052,
+      "dup_dropped": 16,
+      "cross_dropped": 10,
+      "rows_kept": 8026,
+      "positive": 2434,
+      "positive_rate": 0.3033
+    },
+    "test": {
+      "rows_raw": 3452,
+      "dup_dropped": 1,
+      "cross_dropped": 0,
+      "rows_kept": 3451,
+      "positive": 1081,
+      "positive_rate": 0.3132
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# 运行时数据与密钥：绝不上传
+instance/
+
+# Python 字节码
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# IDE / 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 日志
+*.log
+
+# Windows 系统文件
+Thumbs.db
+Desktop.ini

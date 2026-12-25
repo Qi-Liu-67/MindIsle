@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <h3>可以立刻联系的地方</h3>
+    <span class="hint">热线以当地最新公布为准</span>
+  </div>
+  <ul class="help-list">
+    {% for item in support.hotlines %}
+    <li class="help-item">
+      <div class="help-main">
+        <p class="help-name">{{ item.name }}</p>
+        <p class="help-note">{{ item.note }}</p>
+      </div>
+      <span class="help-number">{{ item.detail }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h3>自助小练习</h3>
+  </div>
+  <div class="tool-grid">
+    {% for tool in support.tools %}
+    <article class="tool-card">
+      <p class="tool-title">{{ tool.title }}</p>
+      <p class="tool-desc">{{ tool.desc }}</p>
+      {% if tool.action == '呼吸' %}
+      <button type="button" class="btn btn-ghost btn-sm" id="breath-start">跟着节奏开始</button>
+      <div class="breath" id="breath" hidden>
+        <span class="breath-circle" id="breath-circle"></span>
+        <span class="breath-phase" id="breath-phase">准备</span>
+        <span class="breath-round" id="breath-round"></span>
+      </div>
+      {% elif tool.action %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('personal.analyze_page') }}">{{ tool.action }}</a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card soft">
+  <h3>需要知道的两件事</h3>
+  <ul class="bullet">
+    {% for item in support.boundaries %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="notice is-warn">
+  如果你现在有伤害自己的想法，或已经做了准备，请立刻联系 120 / 110，并告诉身边一个可以马上到你身边的人。这一页的工具不能替代急救。
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/support.js') }}"></script>
+{% endblock %}

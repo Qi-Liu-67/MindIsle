@@ -1,0 +1,151 @@
+{% extends "lab_base.html" %}
+
+{% block actions %}
+  <button type="button" class="btn btn-ghost btn-sm" id="sync-runs">重新扫描产物</button>
+{% endblock %}
+
+{% block content %}
+{% if not selected %}
+<section class="card"><div class="empty">没有找到模型产物，请先运行 ml 训练脚本。</div></section>
+{% else %}
+
+<div class="run-tabs">
+  {% for run in runs %}
+  <a class="chip {{ 'is-on' if run.id == selected.id }}" href="?run={{ run.id }}">{{ run.label }}</a>
+  {% endfor %}
+</div>
+
+<section class="grid-3">
+  <article class="card stat">
+    <p class="stat-label">测试集 Macro-F1</p>
+    <p class="stat-value">{{ selected.metrics.test.macro_f1 }}<span>F1</span></p>
+    <p class="stat-note">测试集只评一次</p>
+  </article>
+  <article class="card stat">
+    <p class="stat-label">测试集准确率</p>
+    <p class="stat-value">{{ selected.metrics.test.accuracy }}<span>acc</span></p>
+    <p class="stat-note">{{ selected.metrics.test.n }} 条测试样本</p>
+  </article>
+  <article class="card stat">
+    <p class="stat-label">判定阈值</p>
+    <p class="stat-value">{{ selected.threshold }}<span>{{ '概率' if selected.artifact == 'depression-binary' else '置信' }}</span></p>
+    <p class="stat-note">阈值以下不输出标签</p>
+  </article>
+</section>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h3>训练配置</h3><span class="pill">{{ selected.artifact }} · {{ selected.version }}</span></div>
+    <dl class="kv">
+      <div><dt>模型</dt><dd>{{ selected.config.model.impl }}{% if selected.config.model.C %} · C={{ selected.config.model.C }}{% endif %}</dd></div>
+      <div><dt>类别处理</dt><dd>{{ selected.config.model.class_weight or '—' }}</dd></div>
+      <div><dt>特征</dt><dd>{{ selected.config.features }}</dd></div>
+      <div><dt>词表规模</dt><dd>{{ selected.config.vocab.total }}（词级 {{ selected.config.vocab.word }} / 字符级 {{ selected.config.vocab.char }}）</dd></div>
+      <div><dt>数据版本</dt><dd>{{ selected.dataset_version }}</dd></div>
+      <div><dt>选参方式</dt><dd>{{ selected.config.selection if selected.config.selection is string else (selected.config.selection.rule or '验证集 macro-F1') }}</dd></div>
+      <div><dt>训练时间</dt><dd>{{ selected.created_at }} · 耗时 {{ selected.config.elapsed_seconds }} 秒</dd></div>
+      <div><dt>环境</dt><dd class="mono">Python {{ selected.config.env.python }} · scikit-learn {{ selected.config.env.scikit_learn }} · jieba {{ selected.config.env.jieba }}</dd></div>
+    </dl>
+    <pre class="code">{{ selected.config.command }}</pre>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>标签定义</h3></div>
+    {% if selected.artifact == 'depression-binary' %}
+    <dl class="kv">
+      <div><dt>正类</dt><dd>{{ selected.config.label_definition.positive }}</dd></div>
+      {% for level, count in selected.config.label_definition.levels.items() %}
+      <div><dt>原始分级 {{ level }}</dt><dd>{{ count }} 条</dd></div>
+      {% endfor %}
+    </dl>
+    <p class="hint">{{ selected.config.label_definition.note }}</p>
+    {% else %}
+    <dl class="kv">
+      {% for label in selected.config.label_definition.labels %}
+      <div><dt>{{ label }}</dt><dd>{{ selected.config.label_definition.display[label] }}</dd></div>
+      {% endfor %}
+    </dl>
+    <p class="hint">{{ selected.config.label_definition.granularity }}</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h3>测试集指标</h3>
+    <span class="hint">Macro-P {{ selected.metrics.test.macro_precision }} · Macro-R {{ selected.metrics.test.macro_recall }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>类别</th><th>Precision</th><th>Recall</th><th>F1</th><th>支持数</th></tr></thead>
+      <tbody>
+        {% for key, item in selected.metrics.test.per_class.items() %}
+        <tr>
+          <td>
+            {% if key == '0' %}无倾向信号{% elif key == '1' %}存在倾向信号{% else %}{{ display.get(key, key) }}{% endif %}
+          </td>
+          <td>{{ item.precision }}</td>
+          <td>{{ item.recall }}</td>
+          <td>{{ item.f1 }}</td>
+          <td>{{ item.support }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h3>验证集选参</h3><span class="hint">测试集不参与选参</span></div>
+  {% if selected.artifact == 'depression-binary' %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>模型</th><th>C</th><th>验证集 Macro-F1</th></tr></thead>
+      <tbody>
+        {% for trial in selected.metrics.trials %}
+        <tr><td>{{ trial.model }}</td><td>{{ trial.C }}</td><td>{{ trial.val_macro_f1 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">选定阈值：{{ selected.metrics.validation.threshold }}（验证集 Macro-F1 {{ selected.metrics.validation.val_macro_f1 }}）</p>
+  {% else %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>C</th><th>验证集 Macro-F1</th></tr></thead>
+      <tbody>
+        {% for trial in selected.metrics.trials %}
+        <tr><td>{{ trial.C }}</td><td>{{ trial.eval_macro_f1 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">置信阈值 {{ selected.metrics.confidence.threshold }}：覆盖 {{ (selected.metrics.confidence.coverage * 100)|round(1) }}% 句子，接受样本准确率 {{ (selected.metrics.confidence.accepted_accuracy * 100)|round(1) }}%。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h3>权重探针</h3><span class="hint">仅用于检查特征方向</span></div>
+  <p class="field-label">正向权重最高的词</p>
+  <div class="chips">
+    {% for term in selected.config.probe.strongest_positive %}<span class="chip chip-static">{{ term }}</span>{% endfor %}
+  </div>
+  <p class="field-label">负向权重最高的词</p>
+  <div class="chips">
+    {% for term in selected.config.probe.strongest_negative %}<span class="chip chip-static is-muted">{{ term }}</span>{% endfor %}
+  </div>
+  <p class="hint">探针词只说明模型学到的是词语关联，不代表临床线索。</p>
+</section>
+
+<section class="card soft">
+  <h3>注意事项</h3>
+  <ul class="bullet">
+    {% for note in selected.config.notes %}<li>{{ note }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lab.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('personal.journal_page') }}">记录本</a>
+{% endblock %}
+
+{% block content %}
+<div class="split split-wide">
+  <section class="card editor-card">
+    <div class="card-head">
+      <h3>此刻的记录</h3>
+      <span class="counter" id="counter">0 / {{ max_chars }}</span>
+    </div>
+    <textarea id="editor" class="editor" rows="9"
+      placeholder="今天发生了什么？先写事实，再写感受。比如：上午汇报卡住了，觉得自己准备得不够，回宿舍后有点闷。"></textarea>
+    <div class="editor-foot">
+      <div class="chips" id="samples">
+        <button type="button" class="chip" data-fill="今天被老师当众批评了一顿，特别委屈，一整天都抬不起头，晚上一个人走了很久，越想越难受。">示例：被当众批评</button>
+        <button type="button" class="chip" data-fill="今天室友完全没通知我就把我的东西扔了，气死我了，跟他吵了一架。">示例：和室友争执</button>
+        <button type="button" class="chip" data-fill="临近考试，我完全复习不完，一想到成绩就紧张得睡不着，很怕让家里失望。">示例：考前紧张</button>
+        <button type="button" class="chip" data-fill="今天和朋友一起吃了火锅，聊到很晚，特别开心！">示例：愉快的一天</button>
+      </div>
+      <div class="editor-actions">
+        <span class="hint" id="hint">建议 {{ max_chars }} 字以内；超长会提示分段，不会截断原文。</span>
+        <button type="button" class="btn btn-primary" id="submit">开始分析</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side-col">
+    <section class="card soft">
+      <h3>模型会做什么</h3>
+      <ul class="bullet">
+        <li>按句切分，给出可能的情绪标签</li>
+        <li>标出支撑标签的词语，方便你核对</li>
+        <li>给出一条抑郁倾向线索、倾向值与相关表达</li>
+        <li>证据不足时明确说“暂时无法判断”</li>
+      </ul>
+    </section>
+    <section class="card soft">
+      <h3>不会做什么</h3>
+      <ul class="bullet">
+        <li>不做抑郁诊断，倾向值只表示线索强度</li>
+        <li>不自动保存原文，保存前会先问你</li>
+        <li>不把个人记录送到研究页</li>
+      </ul>
+    </section>
+    <section class="card soft">
+      <h3>写不下去时</h3>
+      <p class="hint">可以只写一句：“我现在有点累，说不清为什么。”</p>
+      <a class="link" href="{{ url_for('personal.support_page') }}">看看支持页</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analyze.js') }}"></script>
+{% endblock %}

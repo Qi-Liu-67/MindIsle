@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h3>保存与导出</h3></div>
+    <ul class="setting-list">
+      <li class="setting-row">
+        <div>
+          <p class="setting-name">分析后自动保存</p>
+          <p class="setting-desc">关闭时，只有你在结果页确认后才会写入记录本。</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-setting="auto_save_after_analysis" {{ 'checked' if settings.auto_save_after_analysis == '1' }}>
+          <span class="switch-track"></span>
+        </label>
+      </li>
+      <li class="setting-row">
+        <div>
+          <p class="setting-name">导出默认不含原文</p>
+          <p class="setting-desc">默认导出日期、标签、字数；需要原文时逐次确认。</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-setting="export_without_text" {{ 'checked' if settings.export_without_text == '1' }}>
+          <span class="switch-track"></span>
+        </label>
+      </li>
+      <li class="setting-row">
+        <div>
+          <p class="setting-name">结果页显示依据词</p>
+          <p class="setting-desc">关闭后只显示建议标签，不展示支撑词语。</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-setting="show_evidence_terms" {{ 'checked' if settings.show_evidence_terms == '1' }}>
+          <span class="switch-track"></span>
+        </label>
+      </li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>当前模型</h3></div>
+    <dl class="kv">
+      <div><dt>用途</dt><dd>句级情绪建议标签（个人端）</dd></div>
+      <div><dt>产物</dt><dd>{{ runtime.artifact }} · {{ runtime.version }}</dd></div>
+      <div><dt>单次上限</dt><dd>{{ runtime.max_chars }} 字（超出只提示分段，不截断）</dd></div>
+      <div><dt>证据不足时</dt><dd>{{ runtime.note }}</dd></div>
+      <div><dt>标签集合</dt><dd>{% for label in runtime.labels %}{{ runtime.display[label] }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h3>本地数据</h3></div>
+    <dl class="kv">
+      <div><dt>记录</dt><dd>{{ stats.entries }} 条 / {{ stats.days }} 天</dd></div>
+      <div><dt>分析</dt><dd>{{ stats.analyses }} 次</dd></div>
+      <div><dt>最近记录</dt><dd>{{ stats.last_entry or '还没有记录' }}</dd></div>
+    </dl>
+    <p class="hint">个人库与研究库分文件存放，研究页读不到你的记录。</p>
+  </section>
+
+  <section class="card danger-card">
+    <div class="card-head"><h3>清空数据</h3></div>
+    <p class="setting-desc">会删除全部记录与分析结果，且无法恢复。</p>
+    <div class="danger-row">
+      <button type="button" class="btn btn-danger" id="reset-data">清空本机数据</button>
+    </div>
+  </section>
+</div>
+
+<section class="card danger-card">
+  <div class="card-head"><h3>注销账号</h3></div>
+  <dl class="kv">
+    <div><dt>账号</dt><dd class="mono">{{ current_user.username }}</dd></div>
+    <div><dt>昵称</dt><dd>{{ current_user.display_name }}</dd></div>
+    <div><dt>注册时间</dt><dd>{{ current_user.created_at[:16]|replace('T', ' ') }}</dd></div>
+  </dl>
+  <p class="setting-desc">注销会永久删除该账号的全部记录、分析结果与设置，并立即退出登录，无法恢复。只想删内容时请用上面的「清空数据」。</p>
+  <div class="danger-row">
+    <input type="password" id="delete-password" placeholder="输入当前密码" autocomplete="current-password">
+    <button type="button" class="btn btn-danger" id="delete-account">注销账号</button>
+  </div>
+  {% if current_user.username == 'demo' %}
+  <p class="hint">这是内置演示账号，不能注销；可以先注册自己的账号再使用。</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

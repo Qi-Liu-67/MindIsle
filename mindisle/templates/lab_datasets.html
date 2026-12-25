@@ -1,0 +1,102 @@
+{% extends "lab_base.html" %}
+
+{% block content %}
+{% for ds in datasets %}
+<section class="card lab-card">
+  <div class="card-head">
+    <div>
+      <h3>{{ ds.title }}</h3>
+      <p class="hint">{{ ds.subtitle }}</p>
+    </div>
+    <span class="pill">{{ ds.version }}</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>来源文件</th><th>SHA-256（前 16 位）</th></tr></thead>
+      <tbody>
+        {% for source in ds.sources %}
+        <tr><td class="mono">{{ source.path }}</td><td class="mono">{{ source.sha256 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>划分</th><th>原始行数</th><th>集内去重</th><th>跨集去重</th><th>保留</th>
+          {% if ds.key == 'depression' %}<th>正类条数</th><th>正类占比</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for split in ds.splits %}
+        <tr>
+          <td>{{ split.name }}</td>
+          <td>{{ split.rows_raw }}</td>
+          <td>{{ split.dup_dropped }}</td>
+          <td>{{ split.cross_dropped }}</td>
+          <td><strong>{{ split.rows_kept }}</strong></td>
+          {% if ds.key == 'depression' %}
+          <td>{{ split.positive }}</td>
+          <td>{{ (split.positive_rate * 100)|round(1) }}%</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if ds.label_summary %}
+  <div class="dist-block">
+    <p class="field-label">标签分布（全部划分合计）</p>
+    <ul class="dist-list">
+      {% for item in ds.label_summary %}
+      <li class="dist-row">
+        <span class="dist-name" data-mood="{{ item.label }}">{{ item.display }}</span>
+        <span class="dist-track"><span class="dist-fill" data-mood="{{ item.label }}" style="width: {{ item.pct }}%"></span></span>
+        <span class="dist-value">{{ item.total }} 条</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="hint">训练 / 验证 / 测试：
+      {% for item in ds.label_summary %}{{ item.display }} {{ item.train }}/{{ item.eval }}/{{ item.test }}{% if not loop.last %} · {% endif %}{% endfor %}
+    </p>
+  </div>
+  {% endif %}
+
+  {% if ds.level_distribution %}
+  <div class="dist-block">
+    <p class="field-label">语料原始分级分布</p>
+    {% set level_total = ds.level_distribution.values()|sum %}
+    <ul class="dist-list">
+      {% for level, count in ds.level_distribution.items() %}
+      <li class="dist-row">
+        <span class="dist-name">分级 {{ level }}</span>
+        <span class="dist-track"><span class="dist-fill" style="width: {{ (count * 100 / level_total)|round(1) }}%"></span></span>
+        <span class="dist-value">{{ count }} 条</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="hint">本实验把分级 ≥ 1 记为「存在倾向信号」。</p>
+  </div>
+  {% endif %}
+
+  <div class="rules-block">
+    <p class="field-label">处理口径</p>
+    <ul class="bullet">
+      {% for rule in ds.rules %}<li>{{ rule }}</li>{% endfor %}
+    </ul>
+    {% if ds.leakage %}
+    <p class="notice-inline is-warn">{{ ds.leakage }}</p>
+    {% endif %}
+    {% if ds.notes %}
+    <ul class="bullet is-muted">
+      {% for note in ds.notes %}<li>{{ note }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

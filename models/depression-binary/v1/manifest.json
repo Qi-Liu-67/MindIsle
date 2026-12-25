@@ -1,0 +1,157 @@
+{
+  "artifact": "depression-binary",
+  "version": "v1",
+  "created_at": "2026-12-24T21:31:23+08:00",
+  "purpose": "研究端 F11 训练比较 / F12 分类实验：中文短文本抑郁倾向二分类",
+  "algorithm": {
+    "features": "jieba 词级 1-2 gram + 字符级 2-3 gram 两路 TF-IDF（min_df=2，max_df=0.9，sublinear_tf，L2）",
+    "models": {
+      "logreg": {
+        "impl": "LogisticRegression",
+        "C": 8.0,
+        "class_weight": "balanced"
+      },
+      "linsvm": {
+        "impl": "LinearSVC(squared_hinge)",
+        "C": 1.0,
+        "class_weight": "balanced"
+      }
+    },
+    "vocab_size": 80043,
+    "word_vocab": 34851,
+    "char_vocab": 45192,
+    "selection": "train 切 15% 作验证集，按 macro-F1 选参并选判定阈值；测试集仅评一次"
+  },
+  "label_definition": {
+    "positive": "原始分级 >= 1 记为 1",
+    "levels": {
+      "0": 7988,
+      "1": 2383,
+      "2": 864,
+      "3": 269
+    },
+    "note": "语料分级含义按来源文档为准；本模型只输出倾向二分类，不等价于临床分级"
+  },
+  "data": {
+    "dataset_version": "dataset-2026-12-24",
+    "sources": [
+      {
+        "path": "data\\DepGLM\\DW\\train.csv",
+        "sha256": "f066281b82a09ffc84b3a25507df29fcc821a7ec6f09c7baf357e48e3e5d18f8"
+      },
+      {
+        "path": "data\\DepGLM\\DW\\test.csv",
+        "sha256": "e6710448693ed01f14a4c11a9040b869de287ceb6697ecdf9edbfffb7dcb8fc5"
+      },
+      {
+        "path": "data\\DepGLM\\MIDDI\\train.csv",
+        "sha256": "9c1a8cf33a212d16e1b0c33db9efe61409959c6b3cb0097cb46dd2ccd542a518"
+      },
+      {
+        "path": "data\\DepGLM\\MIDDI\\test.csv",
+        "sha256": "45ef599ce5fcaa2a318b6b9322564d2662989d7679d55c07e7aa7915208076f5"
+      }
+    ],
+    "split_stats": {
+      "train": {
+        "rows_raw": 8052,
+        "dup_dropped": 16,
+        "cross_dropped": 10,
+        "rows_kept": 8026,
+        "positive": 2434,
+        "positive_rate": 0.3033
+      },
+      "test": {
+        "rows_raw": 3452,
+        "dup_dropped": 1,
+        "cross_dropped": 0,
+        "rows_kept": 3451,
+        "positive": 1081,
+        "positive_rate": 0.3132
+      }
+    },
+    "excluded_columns": "MIDDI 的 Label/Reasoning 列含标签原文，已排除，仅作人工核查参考",
+    "author_id_available": false,
+    "leakage_disclosure": "语料无作者编号，无法按作者划分，同一作者的多条帖子可能跨集出现，需在报告中披露"
+  },
+  "evaluation": {
+    "primary_split": "test",
+    "metrics_file": "metrics.json",
+    "predictions_file": "predictions_test.csv",
+    "export_without_text": true
+  },
+  "probe": {
+    "logreg": {
+      "strongest_positive": [
+        "死",
+        "抑郁",
+        "我",
+        "活着",
+        "半粒",
+        "痛苦",
+        "自杀",
+        "自残",
+        "跳楼",
+        "想 死",
+        "想",
+        "zc"
+      ],
+      "strongest_negative": [
+        "她",
+        "他",
+        "好烦",
+        "钱",
+        "抖音",
+        "无聊",
+        "那",
+        "啦",
+        "自己 的",
+        "你",
+        "看",
+        ","
+      ]
+    },
+    "linsvm": {
+      "strongest_positive": [
+        "死",
+        "抑郁",
+        "活着",
+        "我",
+        "半粒",
+        "zc",
+        "自残",
+        "自杀",
+        "痛苦",
+        "喹",
+        "解脱",
+        "跳楼"
+      ],
+      "strongest_negative": [
+        "她",
+        "抖音",
+        "钱",
+        ",",
+        "他",
+        "也 会",
+        "自己 的",
+        "是因为",
+        "， 我们",
+        "听",
+        "那",
+        "好烦"
+      ]
+    }
+  },
+  "env": {
+    "python": "3.12.6",
+    "scikit_learn": "1.10.0",
+    "jieba": "0.42.1",
+    "numpy": "2.5.5"
+  },
+  "notes": [
+    "无作者编号，划分按文本去重后沿用来源划分，存在同作者跨集风险，报告中须披露",
+    "MIDDI 的 reasoning 列含标签原文，已排除，不得作为特征",
+    "分数表示模型对语料类别的判断，不能用于诊断个人状态（5.3）"
+  ],
+  "elapsed_seconds": 18.3
+}
